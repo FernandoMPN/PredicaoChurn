@@ -1,0 +1,25 @@
+# Ambiente virtual e cache do Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Segredos e variáveis locais
+.env
+.streamlit/secrets.toml
+
+# Sistema e editores
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# Logs e pacotes de entrega
+*.log
+*.zip
+
+# Artigo
+paper/*
+!paper/artigo.pdf
+submissao.txt

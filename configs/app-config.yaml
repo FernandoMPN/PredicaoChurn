@@ -1,0 +1,18 @@
+# Configuração da aplicação. Caminhos relativos partem da raiz do projeto.
+
+paths:
+  data_config: configs/data-config.yaml
+  model_config: configs/model-config.yaml
+  raw_data_dir: data
+  processed_data: data/processed/telco_processed.csv
+  models_dir: models
+
+model_registry:
+  current_dir_name: current
+  archive_dir_name: olders
+  manifest_filename: manifest.json
+
+random_seed: 42
+
+logging:
+  level: INFO

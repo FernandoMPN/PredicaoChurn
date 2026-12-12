@@ -1,0 +1,65 @@
+# Descrição das colunas do dataset, exibida na página "Sobre os dados".
+# grupo: agrupa as colunas na tabela.
+customerID:
+  grupo: Identificação
+  descricao: "Código único do cliente. Não é usado pelos modelos."
+gender:
+  grupo: Perfil do cliente
+  descricao: "Gênero do cliente (Male ou Female)."
+SeniorCitizen:
+  grupo: Perfil do cliente
+  descricao: "Indica se o cliente é idoso, com 65 anos ou mais (1 = sim, 0 = não)."
+Partner:
+  grupo: Perfil do cliente
+  descricao: "Indica se o cliente tem cônjuge ou companheiro(a)."
+Dependents:
+  grupo: Perfil do cliente
+  descricao: "Indica se o cliente tem dependentes (filhos, por exemplo)."
+tenure:
+  grupo: Conta
+  descricao: "Tempo de casa em meses (de 0 a 72)."
+PhoneService:
+  grupo: Serviços
+  descricao: "Indica se o cliente tem telefone fixo."
+MultipleLines:
+  grupo: Serviços
+  descricao: "Indica se tem mais de uma linha telefônica (No phone service quando não tem telefone)."
+InternetService:
+  grupo: Serviços
+  descricao: "Tipo de internet contratada (DSL, Fiber optic ou No)."
+OnlineSecurity:
+  grupo: Serviços
+  descricao: "Serviço adicional de segurança online (No internet service quando não tem internet)."
+OnlineBackup:
+  grupo: Serviços
+  descricao: "Serviço adicional de backup online."
+DeviceProtection:
+  grupo: Serviços
+  descricao: "Seguro ou proteção dos equipamentos."
+TechSupport:
+  grupo: Serviços
+  descricao: "Suporte técnico premium."
+StreamingTV:
+  grupo: Serviços
+  descricao: "Uso da internet para streaming de TV."
+StreamingMovies:
+  grupo: Serviços
+  descricao: "Uso da internet para streaming de filmes."
+Contract:
+  grupo: Conta
+  descricao: "Tipo de contrato: mensal (Month-to-month), um ano ou dois anos."
+PaperlessBilling:
+  grupo: Conta
+  descricao: "Indica se a fatura é só digital, sem papel."
+PaymentMethod:
+  grupo: Conta
+  descricao: "Forma de pagamento: boleto eletrônico, cheque pelo correio, débito automático ou cartão de crédito automático."
+MonthlyCharges:
+  grupo: Conta
+  descricao: "Valor cobrado por mês, em dólares."
+TotalCharges:
+  grupo: Conta
+  descricao: "Valor total já cobrado, em dólares. Vem em branco para 11 clientes com tenure 0 (ainda sem fatura)."
+Churn:
+  grupo: Alvo
+  descricao: "Indica se o cliente cancelou o serviço no último mês. É o que os modelos tentam prever."

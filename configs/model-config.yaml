@@ -1,0 +1,256 @@
+# Configuração dos modelos e do CPI. Lida por models/train.py e pelo app.
+
+# Nome da execução: os modelos ficam em models/<run_name>/current/.
+run_name: cpi
+
+# Divisão estratificada pelo alvo. validation: 0 usa tudo que não é teste no treino.
+split_strategy: random
+train_test_split:
+  train: 0.8
+  validation: 0
+  test: 0.2
+
+# Limiar de cada modelo: probabilidade >= threshold vira voto de churn.
+threshold: 0.5
+
+# Modelos. `estimator` é o caminho de import da classe; `params` sobrescreve
+# padrões (vazio = padrão da biblioteca); `scale` aplica StandardScaler antes
+# do classificador. random_state recebe a semente do app-config quando o
+# estimador aceita.
+#
+# `grid` são os valores testados no ajuste (python -m models.tune). As faixas
+# não vêm do artigo (ele não as publica); seguem o comportamento de cada
+# algoritmo, ex.: limitar a profundidade da árvore, que sem limite decora o treino.
+#
+# `hyperparameters` define o que a página "Configuração dos modelos" deixa
+# ajustar. Cada item: label, widget (slider, number ou select), type (int ou
+# float), min, max, step, options (select), default (padrão da biblioteca),
+# nullable (aceita vazio = None), format (campos number, ex.: "%.5f") e help.
+models:
+  logistic_regression:
+    label: Regressão logística
+    estimator: sklearn.linear_model.LogisticRegression
+    scale: true
+    params: {}
+    grid:
+      alpha: [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 1.0, 10.0, 100.0]
+      class_weight: [null, balanced]
+    hyperparameters:
+      alpha:
+        label: Alpha (força da regularização)
+        widget: number
+        type: float
+        min: 0.00001
+        max: 1000.0
+        step: 0.0001
+        format: "%.5f"
+        default: 1.0
+        help: Valores maiores regularizam mais (coeficientes menores). Equivale a 1/C das versões antigas.
+      max_iter:
+        label: Máximo de iterações
+        widget: slider
+        type: int
+        min: 100
+        max: 5000
+        step: 100
+        default: 100
+      class_weight:
+        label: Peso das classes
+        widget: select
+        options: [null, balanced]
+        default: null
+        help: balanced dá mais peso à classe minoritária (churn).
+  knn:
+    label: kNN
+    estimator: sklearn.neighbors.KNeighborsClassifier
+    scale: true
+    params: {}
+    grid:
+      n_neighbors: [3, 5, 7, 9, 11, 15, 21, 31, 41, 51]
+      weights: [uniform, distance]
+    hyperparameters:
+      n_neighbors:
+        label: Número de vizinhos (k)
+        widget: slider
+        type: int
+        min: 1
+        max: 101
+        step: 2
+        default: 5
+      weights:
+        label: Peso dos vizinhos
+        widget: select
+        options: [uniform, distance]
+        default: uniform
+        help: distance dá mais peso aos vizinhos mais próximos.
+      p:
+        label: Distância (p)
+        widget: select
+        options: [1, 2]
+        default: 2
+        help: 1 = Manhattan, 2 = Euclidiana.
+  decision_tree:
+    label: Árvore de decisão
+    estimator: sklearn.tree.DecisionTreeClassifier
+    scale: false
+    params: {}
+    grid:
+      max_depth: [null, 3, 4, 5, 6, 8, 10]
+      min_samples_leaf: [1, 5, 10, 20, 50, 75, 100, 150, 200]
+      criterion: [gini, entropy]
+    hyperparameters:
+      max_depth:
+        label: Profundidade máxima
+        widget: number
+        type: int
+        min: 1
+        max: 50
+        step: 1
+        default: null
+        nullable: true
+        help: Vazio = sem limite (padrão).
+      min_samples_split:
+        label: Mínimo de amostras para dividir
+        widget: slider
+        type: int
+        min: 2
+        max: 200
+        step: 1
+        default: 2
+      min_samples_leaf:
+        label: Mínimo de amostras por folha
+        widget: slider
+        type: int
+        min: 1
+        max: 200
+        step: 1
+        default: 1
+      criterion:
+        label: Critério
+        widget: select
+        options: [gini, entropy, log_loss]
+        default: gini
+      class_weight:
+        label: Peso das classes
+        widget: select
+        options: [null, balanced]
+        default: null
+  random_forest:
+    label: Random Forest
+    estimator: sklearn.ensemble.RandomForestClassifier
+    scale: false
+    params: {}
+    grid:
+      n_estimators: [100, 300, 500, 800, 1000]
+      max_depth: [null, 5, 10, 20]
+      min_samples_leaf: [1, 5, 10]
+    hyperparameters:
+      n_estimators:
+        label: Número de árvores
+        widget: slider
+        type: int
+        min: 10
+        max: 2000
+        step: 10
+        default: 100
+      max_depth:
+        label: Profundidade máxima
+        widget: number
+        type: int
+        min: 1
+        max: 50
+        step: 1
+        default: null
+        nullable: true
+        help: Vazio = sem limite (padrão).
+      min_samples_leaf:
+        label: Mínimo de amostras por folha
+        widget: slider
+        type: int
+        min: 1
+        max: 200
+        step: 1
+        default: 1
+      max_features:
+        label: Variáveis por divisão
+        widget: select
+        options: [sqrt, log2, null]
+        default: sqrt
+        help: Vazio (None) = todas as variáveis.
+      class_weight:
+        label: Peso das classes
+        widget: select
+        options: [null, balanced, balanced_subsample]
+        default: null
+  xgboost:
+    label: XGBoost
+    estimator: xgboost.XGBClassifier
+    scale: false
+    params: {}
+    grid:
+      n_estimators: [100, 300, 500, 800, 1000, 1500]
+      max_depth: [1, 2, 3, 4, 6]
+      learning_rate: [0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.3]
+    hyperparameters:
+      n_estimators:
+        label: Número de árvores
+        widget: slider
+        type: int
+        min: 10
+        max: 2000
+        step: 10
+        default: 100
+      max_depth:
+        label: Profundidade máxima
+        widget: slider
+        type: int
+        min: 1
+        max: 15
+        step: 1
+        default: 6
+      learning_rate:
+        label: Taxa de aprendizado
+        widget: slider
+        type: float
+        min: 0.001
+        max: 1.0
+        step: 0.001
+        default: 0.3
+      subsample:
+        label: Fração de amostras por árvore
+        widget: slider
+        type: float
+        min: 0.1
+        max: 1.0
+        step: 0.05
+        default: 1.0
+      colsample_bytree:
+        label: Fração de variáveis por árvore
+        widget: slider
+        type: float
+        min: 0.1
+        max: 1.0
+        step: 0.05
+        default: 1.0
+      scale_pos_weight:
+        label: Peso da classe churn
+        widget: number
+        type: float
+        min: 0.1
+        max: 10.0
+        step: 0.1
+        default: 1.0
+        help: Cerca de 2,8 equilibra as classes neste dataset.
+
+# Ajuste de hiperparâmetros, como no artigo: busca em grade com validação
+# cruzada estratificada só no treino, escolhendo pela métrica `scoring`
+# (o artigo maximiza a acurácia). O teste fica intocado até a avaliação final.
+tuning:
+  cv_folds: 5
+  scoring: accuracy
+
+# CPI = média dos votos binários dos modelos (fração de modelos que votam churn).
+#   majority:  churn quando CPI >= majority (maioria dos votos)
+#   unanimity: churn de alta confiança quando todos votam churn (CPI = 1)
+cpi:
+  majority: 0.5

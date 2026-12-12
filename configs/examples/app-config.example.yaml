@@ -1,0 +1,52 @@
+# ==============================================================================
+# EXEMPLO DE CONFIGURAÇÃO DA APLICAÇÃO (modelo documentado)
+#
+# Lido por data/load.py, data/preprocess.py, models/train.py e pelo app.
+# O padrão fica em configs/app-config.yaml; para usar outro arquivo, passe
+# --app-config <arquivo> nos scripts.
+# Caminhos relativos partem da raiz do projeto.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# paths (obrigatória)
+# ------------------------------------------------------------------------------
+paths:
+  # Config dos dados: leitura, validação, pré-processamento e variáveis.
+  data_config: configs/data-config.yaml
+
+  # Config dos modelos: algoritmos, divisão treino/teste e CPI.
+  model_config: configs/model-config.yaml
+
+  # Pasta com os CSVs brutos (usada quando --source não é informado).
+  raw_data_dir: data
+
+  # CSV gerado pelo preprocess.
+  processed_data: data/processed/meu_dataset.csv
+
+  # Pasta onde cada execução de treino salva seus modelos.
+  models_dir: models
+
+# ------------------------------------------------------------------------------
+# model_registry (obrigatória)
+# Organização dos modelos salvos em <models_dir>/<run_name>/:
+#   current/                 execução exibida no app
+#   olders/<run_name>_<data>/ execuções ou hiperparâmetros salvos pelo usuário
+# Cada pasta tem metadata.json (nome, descrição, data) e model-config.yaml.
+# ------------------------------------------------------------------------------
+model_registry:
+  current_dir_name: current
+  archive_dir_name: olders
+  manifest_filename: manifest.json   # métricas e config usada no treino
+
+# ------------------------------------------------------------------------------
+# random_seed (obrigatória)
+# Semente da divisão treino/teste e do random_state dos modelos que aceitam.
+# ------------------------------------------------------------------------------
+random_seed: 42
+
+# ------------------------------------------------------------------------------
+# logging (opcional)
+# Nível de log: DEBUG, INFO, WARNING ou ERROR.
+# ------------------------------------------------------------------------------
+logging:
+  level: INFO

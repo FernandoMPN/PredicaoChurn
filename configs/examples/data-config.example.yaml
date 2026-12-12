@@ -1,0 +1,182 @@
+# ==============================================================================
+# EXEMPLO DE CONFIGURAÇÃO (modelo documentado)
+#
+# Serve de referência para os arquivos usados por:
+#   - data/load.py e data/preprocess.py  (ex.: configs/data-config.yaml)
+#   - scripts/eda.py                     (ex.: scripts/telco.yaml)
+#
+# Os nomes de tabelas e colunas abaixo são fictícios. Copie o arquivo, troque
+# pelos seus e rode, a partir da raiz do projeto:
+#
+#     python data/load.py --source <pasta_dos_csv> --data-config meu_config.yaml
+#     python data/preprocess.py --source <pasta_dos_csv> --data-config meu_config.yaml --output saida.csv
+#     python scripts/eda.py meu_config.yaml --source <pasta_dos_csv> --name minha_execucao
+#
+# Cada chave indica quem a lê: [load], [preprocess], [eda]. Chaves opcionais
+# podem ser omitidas; ausente equivale a vazio.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# tables (obrigatória) [load, eda]
+# Uma entrada por CSV. A chave (ex.: "clientes") é o nome interno da tabela,
+# usado no resto do config e nos títulos/arquivos do EDA.
+# ------------------------------------------------------------------------------
+tables:
+
+  clientes:
+    # (obrigatória) Nome do CSV, relativo à pasta indicada em --source.
+    file: clientes.csv
+
+    # (opcional) Coluna(s) que identificam cada linha. O load gera erro se
+    # não forem únicas; o EDA confere se batem com as chaves que ele detecta.
+    expected_keys: [cliente_id]
+
+    # (opcional) [load] Opções repassadas ao pandas.read_csv. Use para
+    # resolver na leitura valores especiais, como um espaço em branco no lugar
+    # de um número (vira NaN e a coluna é lida como numérica).
+    na_handling:
+      na_values: [" "]
+
+    # (opcional) [eda] Força o tipo de colunas em vez da inferência do pandas.
+    # Tipos: float, int, category, str, bool, datetime. Valores que não
+    # convertem viram NaN e aparecem no relatório.
+    column_types:
+      valor_total: float
+      cliente_senior: category   # flag 0/1, não é medida contínua
+
+    # (opcional) Valores válidos de colunas categóricas. O load gera erro se
+    # aparecer outro valor; o EDA marca os inesperados no relatório e no gráfico.
+    allowed_values:
+      plano: [mensal, anual, bienal]
+      cancelou: ["Sim", "Não"]
+
+    # (opcional) Faixa [mín, máx] válida de colunas numéricas. O load gera
+    # erro fora da faixa; o EDA marca a faixa nos histogramas.
+    documented_ranges:
+      meses_contrato: [0, 72]
+
+    # (opcional) Coluna de data principal, lida como data. [load]
+    date_column: data_adesao
+
+    # (opcional) Pares [anterior, posterior, "motivo"] de datas que devem
+    # seguir essa ordem. O load lê as colunas como data; o EDA conta violações.
+    date_sequences:
+      - [data_adesao, data_ultimo_acesso, "o acesso não pode ser antes da adesão"]
+
+    # (opcional) [eda] Métricas contínuas (scores, percentuais) arredondadas
+    # para 1 casa decimal antes da análise, para não inflar a cardinalidade.
+    metric_columns: [nota_satisfacao]
+
+  # Tabela filha (opcional), relacionada à base por "relationships".
+  # Só o EDA usa tabelas extras; o preprocess trata apenas a base_table.
+  faturas:
+    file: faturas.csv
+    expected_keys: [fatura_id]
+
+# ------------------------------------------------------------------------------
+# base_table (obrigatória) [preprocess, eda]
+# Tabela principal (uma linha por entidade), à qual as demais se relacionam.
+# ------------------------------------------------------------------------------
+base_table: clientes
+
+# ------------------------------------------------------------------------------
+# relationships (obrigatória no EDA; use [] com uma tabela só) [eda]
+# Tabelas filhas (lado N) ligadas a uma tabela pai (lado 1). O EDA verifica a
+# granularidade, agrega as filhas no nível da base e confere a integridade do join.
+# ------------------------------------------------------------------------------
+relationships:
+  - child: faturas
+    parent: clientes
+    child_key: cliente_id
+    parent_key: cliente_id
+
+# ------------------------------------------------------------------------------
+# target (obrigatória) [preprocess, eda]
+# Alvo binário. No preprocess, positive_values vira 1 e negative_values vira 0
+# (outro valor gera erro). No EDA, outros valores contam como "sem rótulo".
+# ------------------------------------------------------------------------------
+target:
+  table: clientes
+  column: cancelou
+  positive_values: ["Sim"]
+  negative_values: ["Não"]
+
+# ------------------------------------------------------------------------------
+# preprocessing (opcional) [preprocess]
+# Etapas aplicadas na base_table, nesta ordem.
+# ------------------------------------------------------------------------------
+preprocessing:
+  # Identificadores: mantidos na saída para consulta, nunca usados como variável.
+  id_columns: [cliente_id]
+
+  # Colunas removidas (redundantes, vazamento confirmado etc.).
+  drop_columns: [codigo_legado]
+
+  # Preenchimento de NaN por coluna. Use um valor justificado pelos dados,
+  # não média/mediana genérica.
+  fill_values:
+    valor_total: 0
+
+  # Troca de rótulos, por coluna (ex.: unir uma categoria redundante).
+  value_replacements:
+    suporte_tecnico: {"Sem internet": "Não"}
+
+  # Colunas de dois valores -> 0/1. O valor indicado vira 1; um terceiro
+  # valor gera erro.
+  binary_columns:
+    suporte_tecnico: "Sim"
+    fatura_digital: "Sim"
+
+  # Variáveis derivadas. Tipos:
+  #   count_equal: quantas de `columns` são iguais a `value` (após binary_columns)
+  #   isin:        1 se `column` está em `values`, senão 0
+  derived_features:
+    n_servicos:
+      type: count_equal
+      columns: [suporte_tecnico, fatura_digital]
+      value: 1
+    pagamento_automatico:
+      type: isin
+      column: forma_pagamento
+      values: ["Débito automático", "Cartão (automático)"]
+
+# ------------------------------------------------------------------------------
+# features (obrigatória para os modelos) [preprocess]
+# Grupos de variáveis do ColumnTransformer. Numéricas e binárias passam
+# direto; categóricas recebem one-hot. One-hot e escala são ajustados dentro
+# do pipeline, só no treino.
+# ------------------------------------------------------------------------------
+features:
+  numeric: [meses_contrato, valor_mensal, valor_total, n_servicos]
+  binary: [suporte_tecnico, fatura_digital, pagamento_automatico]
+  categorical: [plano, forma_pagamento]
+
+# ------------------------------------------------------------------------------
+# outlier (obrigatória) [eda]
+# Regra estatística de outlier das colunas numéricas.
+#   iqr:    fora de [Q1 - k*IQR, Q3 + k*IQR], com k = iqr_multiplier
+#   zscore: |z| > zscore_threshold
+# ------------------------------------------------------------------------------
+outlier:
+  method: iqr
+  iqr_multiplier: 1.5
+  zscore_threshold: 3
+
+# ------------------------------------------------------------------------------
+# correlation_threshold (obrigatória) [eda]
+# |correlação| mínima para o par aparecer como "forte" no relatório.
+# ------------------------------------------------------------------------------
+correlation_threshold: 0.7
+
+# ------------------------------------------------------------------------------
+# leakage_zscore_threshold (obrigatória) [eda]
+# Quantos desvios (mediana/MAD) acima das demais a pontuação de separação de
+# uma variável precisa estar para ser marcada como suspeita de vazamento.
+# ------------------------------------------------------------------------------
+leakage_zscore_threshold: 3
+
+# Opcional: colunas que a página de simulação calcula como o produto de outras,
+# em vez de pedir ao usuário (evita combinações incoerentes).
+simulation:
+  computed_columns:
+    valor_total: [meses_contrato, valor_mensal]

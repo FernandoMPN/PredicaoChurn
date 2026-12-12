@@ -1,0 +1,113 @@
+variável,valor,tipo,modelo
+tenure,-1.411662665303506,coeficiente,logistic_regression
+MonthlyCharges,-1.776143814002583,coeficiente,logistic_regression
+TotalCharges,0.684835307581725,coeficiente,logistic_regression
+n_services,0.20835906957155115,coeficiente,logistic_regression
+SeniorCitizen,0.06440240476068737,coeficiente,logistic_regression
+gender,0.017017495019062714,coeficiente,logistic_regression
+Partner,0.015249409577682968,coeficiente,logistic_regression
+Dependents,-0.08902368005835926,coeficiente,logistic_regression
+PhoneService,0.15650982708370334,coeficiente,logistic_regression
+MultipleLines,0.2236161101678074,coeficiente,logistic_regression
+OnlineSecurity,-0.0974786830331113,coeficiente,logistic_regression
+OnlineBackup,0.018876529807826864,coeficiente,logistic_regression
+DeviceProtection,0.0638120978515011,coeficiente,logistic_regression
+TechSupport,-0.09533350564320066,coeficiente,logistic_regression
+StreamingTV,0.3319912191151676,coeficiente,logistic_regression
+StreamingMovies,0.3303488140844842,coeficiente,logistic_regression
+PaperlessBilling,0.1691506952029702,coeficiente,logistic_regression
+auto_payment,-0.04605435584126897,coeficiente,logistic_regression
+InternetService_DSL,-0.1132630701566406,coeficiente,logistic_regression
+InternetService_Fiber optic,0.965972780344844,coeficiente,logistic_regression
+InternetService_No,-1.03301999610517,coeficiente,logistic_regression
+Contract_Month-to-month,0.30629794986606323,coeficiente,logistic_regression
+Contract_One year,-0.031859629595085745,coeficiente,logistic_regression
+Contract_Two year,-0.3265953895132515,coeficiente,logistic_regression
+PaymentMethod_Bank transfer (automatic),-0.010320701247861823,coeficiente,logistic_regression
+PaymentMethod_Credit card (automatic),-0.04515045561192942,coeficiente,logistic_regression
+PaymentMethod_Electronic check,0.10489517532098129,coeficiente,logistic_regression
+PaymentMethod_Mailed check,-0.06364518532483247,coeficiente,logistic_regression
+tenure,0.163318320150454,importância,decision_tree
+MonthlyCharges,0.04667125160288253,importância,decision_tree
+TotalCharges,0.06012052495989826,importância,decision_tree
+n_services,0.0003396518238124552,importância,decision_tree
+SeniorCitizen,0.008810306192887255,importância,decision_tree
+gender,0.002039629021603904,importância,decision_tree
+Partner,0.0,importância,decision_tree
+Dependents,0.001612970522422634,importância,decision_tree
+PhoneService,0.003629344006768586,importância,decision_tree
+MultipleLines,0.010860448435657448,importância,decision_tree
+OnlineSecurity,0.0,importância,decision_tree
+OnlineBackup,0.005874258055128749,importância,decision_tree
+DeviceProtection,0.0010333276264942717,importância,decision_tree
+TechSupport,0.004596127619090153,importância,decision_tree
+StreamingTV,0.0,importância,decision_tree
+StreamingMovies,0.008717075447262591,importância,decision_tree
+PaperlessBilling,0.0,importância,decision_tree
+auto_payment,0.0,importância,decision_tree
+InternetService_DSL,0.0,importância,decision_tree
+InternetService_Fiber optic,0.13889531724438772,importância,decision_tree
+InternetService_No,0.02325881266374948,importância,decision_tree
+Contract_Month-to-month,0.48240851563581744,importância,decision_tree
+Contract_One year,0.003906570849429138,importância,decision_tree
+Contract_Two year,0.008124730927352376,importância,decision_tree
+PaymentMethod_Bank transfer (automatic),0.0,importância,decision_tree
+PaymentMethod_Credit card (automatic),0.001607296115528295,importância,decision_tree
+PaymentMethod_Electronic check,0.024175521099372682,importância,decision_tree
+PaymentMethod_Mailed check,0.0,importância,decision_tree
+tenure,0.14421052631578948,importância,random_forest
+MonthlyCharges,0.04736842105263158,importância,random_forest
+TotalCharges,0.06315789473684211,importância,random_forest
+n_services,0.0,importância,random_forest
+SeniorCitizen,0.008421052631578947,importância,random_forest
+gender,0.0,importância,random_forest
+Partner,0.007368421052631579,importância,random_forest
+Dependents,0.010526315789473684,importância,random_forest
+PhoneService,0.0,importância,random_forest
+MultipleLines,0.0,importância,random_forest
+OnlineSecurity,0.01368421052631579,importância,random_forest
+OnlineBackup,0.0,importância,random_forest
+DeviceProtection,0.0,importância,random_forest
+TechSupport,0.021052631578947368,importância,random_forest
+StreamingTV,0.0,importância,random_forest
+StreamingMovies,0.0,importância,random_forest
+PaperlessBilling,0.029473684210526315,importância,random_forest
+auto_payment,0.04842105263157895,importância,random_forest
+InternetService_DSL,0.002105263157894737,importância,random_forest
+InternetService_Fiber optic,0.12736842105263158,importância,random_forest
+InternetService_No,0.056842105263157895,importância,random_forest
+Contract_Month-to-month,0.18842105263157893,importância,random_forest
+Contract_One year,0.02526315789473684,importância,random_forest
+Contract_Two year,0.09263157894736843,importância,random_forest
+PaymentMethod_Bank transfer (automatic),0.002105263157894737,importância,random_forest
+PaymentMethod_Credit card (automatic),0.003157894736842105,importância,random_forest
+PaymentMethod_Electronic check,0.10842105263157895,importância,random_forest
+PaymentMethod_Mailed check,0.0,importância,random_forest
+tenure,0.0,importância,xgboost
+MonthlyCharges,0.0,importância,xgboost
+TotalCharges,0.1086718738079071,importância,xgboost
+n_services,0.0,importância,xgboost
+SeniorCitizen,0.22093765437602997,importância,xgboost
+gender,0.0,importância,xgboost
+Partner,0.0,importância,xgboost
+Dependents,0.0,importância,xgboost
+PhoneService,0.0,importância,xgboost
+MultipleLines,0.0,importância,xgboost
+OnlineSecurity,0.0,importância,xgboost
+OnlineBackup,0.0,importância,xgboost
+DeviceProtection,0.0,importância,xgboost
+TechSupport,0.0,importância,xgboost
+StreamingTV,0.0,importância,xgboost
+StreamingMovies,0.0,importância,xgboost
+PaperlessBilling,0.0,importância,xgboost
+auto_payment,0.0,importância,xgboost
+InternetService_DSL,0.0,importância,xgboost
+InternetService_Fiber optic,0.0,importância,xgboost
+InternetService_No,0.0,importância,xgboost
+Contract_Month-to-month,0.0,importância,xgboost
+Contract_One year,0.0,importância,xgboost
+Contract_Two year,0.07200238108634949,importância,xgboost
+PaymentMethod_Bank transfer (automatic),0.0,importância,xgboost
+PaymentMethod_Credit card (automatic),0.0,importância,xgboost
+PaymentMethod_Electronic check,0.5983880758285522,importância,xgboost
+PaymentMethod_Mailed check,0.0,importância,xgboost

@@ -1,0 +1,170 @@
+{
+  "name": "Ajustado (grid search CV)",
+  "description": "Busca em grade com validação cruzada estratificada de 5 folds no treino, escolhendo pela métrica accuracy. Teste usado só na avaliação final.",
+  "created_at": "2026-12-02T13:01:53+00:00",
+  "has_results": true,
+  "kind": "tuned",
+  "tuning": {
+    "logistic_regression": {
+      "best_params": {
+        "alpha": 0.01,
+        "class_weight": null
+      },
+      "best_cv_score": 0.8036934535958178,
+      "scoring": "accuracy",
+      "combinations": 20,
+      "grid": {
+        "alpha": [
+          0.0001,
+          0.0003,
+          0.001,
+          0.003,
+          0.01,
+          0.03,
+          0.1,
+          1.0,
+          10.0,
+          100.0
+        ],
+        "class_weight": [
+          null,
+          "balanced"
+        ]
+      },
+      "seconds": 6.2
+    },
+    "knn": {
+      "best_params": {
+        "n_neighbors": 41,
+        "weights": "uniform"
+      },
+      "best_cv_score": 0.7946405127809097,
+      "scoring": "accuracy",
+      "combinations": 20,
+      "grid": {
+        "n_neighbors": [
+          3,
+          5,
+          7,
+          9,
+          11,
+          15,
+          21,
+          31,
+          41,
+          51
+        ],
+        "weights": [
+          "uniform",
+          "distance"
+        ]
+      },
+      "seconds": 2.4
+    },
+    "decision_tree": {
+      "best_params": {
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 75
+      },
+      "best_cv_score": 0.794287164244028,
+      "scoring": "accuracy",
+      "combinations": 126,
+      "grid": {
+        "max_depth": [
+          null,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10
+        ],
+        "min_samples_leaf": [
+          1,
+          5,
+          10,
+          20,
+          50,
+          75,
+          100,
+          150,
+          200
+        ],
+        "criterion": [
+          "gini",
+          "entropy"
+        ]
+      },
+      "seconds": 10.4
+    },
+    "random_forest": {
+      "best_params": {
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "n_estimators": 500
+      },
+      "best_cv_score": 0.8026296254852239,
+      "scoring": "accuracy",
+      "combinations": 60,
+      "grid": {
+        "n_estimators": [
+          100,
+          300,
+          500,
+          800,
+          1000
+        ],
+        "max_depth": [
+          null,
+          5,
+          10,
+          20
+        ],
+        "min_samples_leaf": [
+          1,
+          5,
+          10
+        ]
+      },
+      "seconds": 187.3
+    },
+    "xgboost": {
+      "best_params": {
+        "learning_rate": 0.03,
+        "max_depth": 1,
+        "n_estimators": 1500
+      },
+      "best_cv_score": 0.8088415936302701,
+      "scoring": "accuracy",
+      "combinations": 210,
+      "grid": {
+        "n_estimators": [
+          100,
+          300,
+          500,
+          800,
+          1000,
+          1500
+        ],
+        "max_depth": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "learning_rate": [
+          0.005,
+          0.01,
+          0.02,
+          0.03,
+          0.05,
+          0.1,
+          0.3
+        ]
+      },
+      "seconds": 129.8
+    }
+  }
+}

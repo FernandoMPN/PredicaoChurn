@@ -1,0 +1,93 @@
+# Configuração dos dados do IBM Telco Customer Churn.
+# Usada por data/load.py (leitura e validação) e data/preprocess.py (tratamento).
+
+base_table: telco
+
+tables:
+  telco:
+    file: WA_Fn-UseC_-Telco-Customer-Churn.csv
+    expected_keys: [customerID]
+    # Repassado ao pandas.read_csv. TotalCharges tem " " em 11 clientes com
+    # tenure 0; tratar como NA faz a coluna ser lida como numérica.
+    na_handling:
+      na_values: [" "]
+    allowed_values:
+      Churn: ["Yes", "No"]
+      Contract: ["Month-to-month", "One year", "Two year"]
+      InternetService: ["DSL", "Fiber optic", "No"]
+    documented_ranges:
+      tenure: [0, 72]
+
+target:
+  table: telco
+  column: Churn
+  positive_values: ["Yes"]
+  negative_values: ["No"]
+
+preprocessing:
+  # Identificadores: guardados para consulta, nunca usados como variável.
+  id_columns: [customerID]
+
+  # Colunas removidas. TotalCharges ≈ tenure × MonthlyCharges (r = 0,83 com
+  # tenure); inclua aqui para eliminar a redundância.
+  drop_columns: []
+
+  # Preenchimento de NaN. TotalCharges só falta quando tenure = 0 -> 0.
+  fill_values:
+    TotalCharges: 0
+
+  # "No internet service" / "No phone service" repetem InternetService = No /
+  # PhoneService = No, então viram "No".
+  value_replacements:
+    MultipleLines: {"No phone service": "No"}
+    OnlineSecurity: {"No internet service": "No"}
+    OnlineBackup: {"No internet service": "No"}
+    DeviceProtection: {"No internet service": "No"}
+    TechSupport: {"No internet service": "No"}
+    StreamingTV: {"No internet service": "No"}
+    StreamingMovies: {"No internet service": "No"}
+
+  # Colunas de dois valores -> 0/1 (o valor indicado vira 1).
+  binary_columns:
+    gender: "Female"
+    Partner: "Yes"
+    Dependents: "Yes"
+    PhoneService: "Yes"
+    MultipleLines: "Yes"
+    OnlineSecurity: "Yes"
+    OnlineBackup: "Yes"
+    DeviceProtection: "Yes"
+    TechSupport: "Yes"
+    StreamingTV: "Yes"
+    StreamingMovies: "Yes"
+    PaperlessBilling: "Yes"
+
+  # Variáveis derivadas. Tipos:
+  #   count_equal: quantas de `columns` são iguais a `value`
+  #   isin:        1 se `column` está em `values`, senão 0
+  derived_features:
+    n_services:
+      type: count_equal
+      columns: [PhoneService, MultipleLines, OnlineSecurity, OnlineBackup,
+                DeviceProtection, TechSupport, StreamingTV, StreamingMovies]
+      value: 1
+    auto_payment:
+      type: isin
+      column: PaymentMethod
+      values: ["Bank transfer (automatic)", "Credit card (automatic)"]
+
+# Grupos de variáveis do ColumnTransformer (data.preprocess.build_column_transformer).
+# One-hot e escala são ajustados dentro do pipeline, só no treino.
+features:
+  numeric: [tenure, MonthlyCharges, TotalCharges, n_services]
+  binary: [SeniorCitizen, gender, Partner, Dependents, PhoneService,
+           MultipleLines, OnlineSecurity, OnlineBackup, DeviceProtection,
+           TechSupport, StreamingTV, StreamingMovies, PaperlessBilling,
+           auto_payment]
+  categorical: [InternetService, Contract, PaymentMethod]
+
+# Colunas que a simulação calcula a partir de outras (produto), para o
+# formulário não aceitar valores incoerentes.
+simulation:
+  computed_columns:
+    TotalCharges: [tenure, MonthlyCharges]

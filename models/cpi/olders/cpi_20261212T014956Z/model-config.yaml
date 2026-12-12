@@ -1,0 +1,60 @@
+run_name: cpi
+split_strategy: random
+train_test_split:
+  train: 0.9
+  validation: 0
+  test: 0.1
+threshold: 0.5
+tuning:
+  cv_folds: 5
+  scoring: accuracy
+cpi:
+  majority: 0.5
+models:
+  logistic_regression:
+    label: Regressão logística
+    estimator: sklearn.linear_model.LogisticRegression
+    scale: true
+    params:
+      alpha: 1.0e-05
+      max_iter: 100
+      class_weight: null
+  knn:
+    label: kNN
+    estimator: sklearn.neighbors.KNeighborsClassifier
+    scale: true
+    params:
+      n_neighbors: 51
+      weights: uniform
+      p: 1
+  decision_tree:
+    label: Árvore de decisão
+    estimator: sklearn.tree.DecisionTreeClassifier
+    scale: false
+    params:
+      max_depth: 6
+      min_samples_split: 2
+      min_samples_leaf: 1
+      criterion: gini
+      class_weight: null
+  random_forest:
+    label: Random Forest
+    estimator: sklearn.ensemble.RandomForestClassifier
+    scale: false
+    params:
+      n_estimators: 950
+      max_depth: 1
+      min_samples_leaf: 1
+      max_features: sqrt
+      class_weight: null
+  xgboost:
+    label: XGBoost
+    estimator: xgboost.XGBClassifier
+    scale: false
+    params:
+      n_estimators: 10
+      max_depth: 1
+      learning_rate: 0.001
+      subsample: 0.1
+      colsample_bytree: 0.1
+      scale_pos_weight: 0.1

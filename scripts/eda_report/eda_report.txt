@@ -1,0 +1,370 @@
+
+==========================================================================================
+EDA REPORT — eda_report
+==========================================================================================
+
+==========================================================================================
+LOADING DATA
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+Forced column types — telco
+------------------------------------------------------------------------------------------
+  TotalCharges: str -> float64  [FLAG] 11 value(s) could not be converted and became NaN
+  SeniorCitizen: int64 -> category
+Loaded telco: 7,043 rows x 21 cols from WA_Fn-UseC_-Telco-Customer-Churn.csv
+
+------------------------------------------------------------------------------------------
+Metric column rounding
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+STEP 1: STRUCTURAL OVERVIEW
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+Table: telco
+------------------------------------------------------------------------------------------
+Shape: 7,043 rows x 21 columns
+
+Dtypes:
+customerID               str
+gender                   str
+SeniorCitizen       category
+Partner                  str
+Dependents               str
+tenure                 int64
+PhoneService             str
+MultipleLines            str
+InternetService          str
+OnlineSecurity           str
+OnlineBackup             str
+DeviceProtection         str
+TechSupport              str
+StreamingTV              str
+StreamingMovies          str
+Contract                 str
+PaperlessBilling         str
+PaymentMethod            str
+MonthlyCharges       float64
+TotalCharges         float64
+Churn                    str
+
+Candidate primary key(s) (uniqueness == row count, no nulls):
+  customerID
+  Configured expected key ['customerID']: confirmed
+
+Cardinality (nunique / row_count), descending:
+customerID          1.000000
+TotalCharges        0.927304
+MonthlyCharges      0.225046
+tenure              0.010365
+PaymentMethod       0.000568
+StreamingMovies     0.000426
+TechSupport         0.000426
+OnlineBackup        0.000426
+StreamingTV         0.000426
+DeviceProtection    0.000426
+MultipleLines       0.000426
+InternetService     0.000426
+OnlineSecurity      0.000426
+Contract            0.000426
+Partner             0.000284
+SeniorCitizen       0.000284
+gender              0.000284
+Dependents          0.000284
+PhoneService        0.000284
+PaperlessBilling    0.000284
+Churn               0.000284
+  [chart] eda_report/step1_structural_overview_telco.png
+
+------------------------------------------------------------------------------------------
+Table Granularity Detection (relative to base entity)
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+STEP 2: DATA QUALITY CHECKS
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+STEP 2a: Null-handling discrepancy check
+------------------------------------------------------------------------------------------
+
+Table: telco
+  Columns where default-NA parsing disagrees with raw empty-string count (likely NA-like sentinel text silently converted to NaN):
+    TotalCharges: default null%=0.16  raw-empty null%=0.00  diff=+0.16
+
+------------------------------------------------------------------------------------------
+STEP 2b: Duplicate checks
+------------------------------------------------------------------------------------------
+
+Table: telco
+  Full-row duplicates: 0
+  Primary-key (customerID) duplicates: 0
+
+------------------------------------------------------------------------------------------
+STEP 2c: Categorical / object column checks
+------------------------------------------------------------------------------------------
+
+Table: telco
+
+  customerID (n_unique=7043):
+    customerID
+    7590-VHVEG    1
+    5575-GNVDE    1
+    3668-QPYBK    1
+    7795-CFOCW    1
+    9237-HQITU    1
+    9305-CDSKC    1
+    1452-KIOVK    1
+    6713-OKOMC    1
+    7892-POOKP    1
+    6388-TABGU    1
+
+  gender (n_unique=2):
+    gender
+    Male      3555
+    Female    3488
+
+  SeniorCitizen (n_unique=2):
+    SeniorCitizen
+    0    5901
+    1    1142
+
+  Partner (n_unique=2):
+    Partner
+    No     3641
+    Yes    3402
+
+  Dependents (n_unique=2):
+    Dependents
+    No     4933
+    Yes    2110
+
+  PhoneService (n_unique=2):
+    PhoneService
+    Yes    6361
+    No      682
+
+  MultipleLines (n_unique=3):
+    MultipleLines
+    No                  3390
+    Yes                 2971
+    No phone service     682
+
+  InternetService (n_unique=3):
+    InternetService
+    Fiber optic    3096
+    DSL            2421
+    No             1526
+
+  OnlineSecurity (n_unique=3):
+    OnlineSecurity
+    No                     3498
+    Yes                    2019
+    No internet service    1526
+
+  OnlineBackup (n_unique=3):
+    OnlineBackup
+    No                     3088
+    Yes                    2429
+    No internet service    1526
+
+  DeviceProtection (n_unique=3):
+    DeviceProtection
+    No                     3095
+    Yes                    2422
+    No internet service    1526
+
+  TechSupport (n_unique=3):
+    TechSupport
+    No                     3473
+    Yes                    2044
+    No internet service    1526
+
+  StreamingTV (n_unique=3):
+    StreamingTV
+    No                     2810
+    Yes                    2707
+    No internet service    1526
+
+  StreamingMovies (n_unique=3):
+    StreamingMovies
+    No                     2785
+    Yes                    2732
+    No internet service    1526
+
+  Contract (n_unique=3):
+    Contract
+    Month-to-month    3875
+    Two year          1695
+    One year          1473
+
+  PaperlessBilling (n_unique=2):
+    PaperlessBilling
+    Yes    4171
+    No     2872
+
+  PaymentMethod (n_unique=4):
+    PaymentMethod
+    Electronic check             2365
+    Mailed check                 1612
+    Bank transfer (automatic)    1544
+    Credit card (automatic)      1522
+
+  Churn (n_unique=2):
+    Churn
+    No     5174
+    Yes    1869
+  [chart] eda_report/step2c_categorical_checks_telco.png
+
+------------------------------------------------------------------------------------------
+STEP 2d: Numeric column checks
+------------------------------------------------------------------------------------------
+
+Table: telco
+
+  tenure:
+    count    7043.000000
+    mean       32.371149
+    std        24.559481
+    min         0.000000
+    1%          1.000000
+    5%          1.000000
+    25%         9.000000
+    50%        29.000000
+    75%        55.000000
+    95%        72.000000
+    99%        72.000000
+    max        72.000000
+    Statistical outliers (iqr): 0 (0.00%)
+
+  MonthlyCharges:
+    count    7043.000000
+    mean       64.761692
+    std        30.090047
+    min        18.250000
+    1%         19.200000
+    5%         19.650000
+    25%        35.500000
+    50%        70.350000
+    75%        89.850000
+    95%       107.400000
+    99%       114.729000
+    max       118.750000
+    Statistical outliers (iqr): 0 (0.00%)
+
+  TotalCharges:
+    count    7032.000000
+    mean     2283.300441
+    std      2266.771362
+    min        18.800000
+    1%         19.900000
+    5%         49.605000
+    25%       401.450000
+    50%      1397.475000
+    75%      3794.737500
+    95%      6923.590000
+    99%      8039.883000
+    max      8684.800000
+    Statistical outliers (iqr): 0 (0.00%)
+  [chart] eda_report/step2d_numeric_checks_telco.png
+
+------------------------------------------------------------------------------------------
+STEP 2e: Date/timestamp logical consistency checks
+------------------------------------------------------------------------------------------
+
+==========================================================================================
+STEP 3: UNIVARIATE ANALYSIS
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+Table: telco
+------------------------------------------------------------------------------------------
+Numeric distribution summary:
+                 count         mean          std    min     25%       50%        75%      max
+tenure          7043.0    32.371149    24.559481   0.00    9.00    29.000    55.0000    72.00
+MonthlyCharges  7043.0    64.761692    30.090047  18.25   35.50    70.350    89.8500   118.75
+TotalCharges    7032.0  2283.300441  2266.771362  18.80  401.45  1397.475  3794.7375  8684.80
+
+Categorical distribution summary:
+  customerID: 7043 distinct values, most common = '7590-VHVEG' (1 rows, 0.0%)
+  gender: 2 distinct values, most common = 'Male' (3,555 rows, 50.5%)
+  SeniorCitizen: 2 distinct values, most common = np.int64(0) (5,901 rows, 83.8%)
+  Partner: 2 distinct values, most common = 'No' (3,641 rows, 51.7%)
+  Dependents: 2 distinct values, most common = 'No' (4,933 rows, 70.0%)
+  PhoneService: 2 distinct values, most common = 'Yes' (6,361 rows, 90.3%)
+  MultipleLines: 3 distinct values, most common = 'No' (3,390 rows, 48.1%)
+  InternetService: 3 distinct values, most common = 'Fiber optic' (3,096 rows, 44.0%)
+  OnlineSecurity: 3 distinct values, most common = 'No' (3,498 rows, 49.7%)
+  OnlineBackup: 3 distinct values, most common = 'No' (3,088 rows, 43.8%)
+  DeviceProtection: 3 distinct values, most common = 'No' (3,095 rows, 43.9%)
+  TechSupport: 3 distinct values, most common = 'No' (3,473 rows, 49.3%)
+  StreamingTV: 3 distinct values, most common = 'No' (2,810 rows, 39.9%)
+  StreamingMovies: 3 distinct values, most common = 'No' (2,785 rows, 39.5%)
+  Contract: 3 distinct values, most common = 'Month-to-month' (3,875 rows, 55.0%)
+  PaperlessBilling: 2 distinct values, most common = 'Yes' (4,171 rows, 59.2%)
+  PaymentMethod: 4 distinct values, most common = 'Electronic check' (2,365 rows, 33.6%)
+  Churn: 2 distinct values, most common = 'No' (5,174 rows, 73.5%)
+
+==========================================================================================
+STEP 4: TARGET VARIABLE ANALYSIS
+==========================================================================================
+Target: telco.Churn
+  Positive values -> 1: ['Yes']
+  Negative values -> 0: ['No']
+
+  Rows: 7,043 total, 7,043 labeled (0 fall outside configured pos/neg values)
+  Positive rate: 1,869 / 7,043 = 26.54%
+  Negative rate: 5,174 / 7,043 = 73.46%
+  [chart] eda_report/step4_target_analysis.png
+
+==========================================================================================
+STEP 5: FEATURE VS TARGET RELATIONSHIP & LEAKAGE DETECTION
+==========================================================================================
+(Excluded from scoring as non-features: identifier column(s) ['customerID'] and the target's own source column 'Churn'.)
+
+Feature separation strength, ranked (numeric: rescaled |AUC-0.5|; categorical: Cramer's V) — higher means the feature more strongly distinguishes the two target classes:
+
+tenure              0.479734
+Contract            0.410116
+OnlineSecurity      0.347400
+TechSupport         0.342916
+InternetService     0.322455
+TotalCharges        0.303464
+PaymentMethod       0.303359
+OnlineBackup        0.292316
+DeviceProtection    0.281580
+MonthlyCharges      0.241571
+StreamingMovies     0.230951
+StreamingTV         0.230502
+PaperlessBilling    0.191498
+Dependents          0.163870
+SeniorCitizen       0.150453
+Partner             0.150126
+MultipleLines       0.040109
+PhoneService        0.011398
+gender              0.008291
+
+------------------------------------------------------------------------------------------
+Potential leakage candidates (statistical outliers in separation score)
+------------------------------------------------------------------------------------------
+None flagged.
+  [chart] eda_report/step5_feature_target_relationship.png
+
+==========================================================================================
+STEP 6: MULTIVARIATE ANALYSIS (CORRELATION)
+==========================================================================================
+Feature pairs with |correlation| >= 0.7 (only strong pairs are shown to keep this readable):
+
+feature_a    feature_b  correlation
+   tenure TotalCharges      0.82588
+  [chart] eda_report/step6_multivariate_analysis.png
+
+==========================================================================================
+STEP 7: JOIN INTEGRITY CHECKS
+==========================================================================================
+
+==========================================================================================
+EDA COMPLETE
+==========================================================================================

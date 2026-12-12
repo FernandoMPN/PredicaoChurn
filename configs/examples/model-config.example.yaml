@@ -1,0 +1,109 @@
+# ==============================================================================
+# EXEMPLO DE CONFIGURAÇÃO DOS MODELOS (modelo documentado)
+#
+# Lido por models/train.py e pelo app. O caminho do arquivo em uso fica em
+# paths.model_config do app-config. Para treinar, a partir da raiz do projeto:
+#
+#     python -m models.train
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# run_name (obrigatória)
+# Nome da execução: os modelos ficam em <models_dir>/<run_name>/current/.
+# Trocar o nome permite manter execuções diferentes lado a lado.
+# ------------------------------------------------------------------------------
+run_name: minha_execucao
+
+# ------------------------------------------------------------------------------
+# split_strategy e train_test_split (obrigatórias)
+# Divisão estratificada pelo alvo. As proporções devem somar 1.
+# validation: 0 dispensa o conjunto de validação (útil sem ajuste de
+# hiperparâmetros); o que não é teste vai todo para o treino.
+# ------------------------------------------------------------------------------
+split_strategy: random
+train_test_split:
+  train: 0.7
+  validation: 0.1
+  test: 0.2
+
+# ------------------------------------------------------------------------------
+# threshold (opcional, padrão 0.5)
+# Limiar de decisão de cada modelo: probabilidade >= threshold vira voto positivo.
+# ------------------------------------------------------------------------------
+threshold: 0.5
+
+# ------------------------------------------------------------------------------
+# models (obrigatória)
+# Um bloco por modelo. A chave (ex.: "arvore") é o nome interno, usado nos
+# arquivos salvos e nas colunas de predição.
+#   label:     nome exibido no app
+#   estimator: caminho de import da classe (qualquer classificador no padrão
+#              scikit-learn, com fit e predict_proba)
+#   scale:     true aplica StandardScaler antes do classificador (indicado
+#              para modelos sensíveis à escala, como logística e kNN)
+#   params:    hiperparâmetros; {} usa o padrão da biblioteca
+#   grid:      (opcional) valores testados no ajuste (python -m models.tune)
+#   hyperparameters: (opcional) campos que a página "Configuração dos
+#              modelos" mostra para ajuste. Cada um tem label, widget
+#              (slider, number ou select), type (int ou float), min, max,
+#              step, options (só select), default, nullable (vazio = None)
+#              e help.
+# random_state recebe random_seed do app-config quando o estimador aceita.
+# ------------------------------------------------------------------------------
+models:
+  logistica:
+    label: Regressão logística
+    estimator: sklearn.linear_model.LogisticRegression
+    scale: true
+    params: {}
+
+  arvore:
+    label: Árvore de decisão
+    estimator: sklearn.tree.DecisionTreeClassifier
+    scale: false
+    params:
+      max_depth: 5
+      min_samples_leaf: 20
+    hyperparameters:
+      max_depth:
+        label: Profundidade máxima
+        widget: number
+        type: int
+        min: 1
+        max: 50
+        step: 1
+        default: null
+        nullable: true
+        help: Vazio = sem limite.
+      criterion:
+        label: Critério
+        widget: select
+        options: [gini, entropy, log_loss]
+        default: gini
+
+  xgboost:
+    label: XGBoost
+    estimator: xgboost.XGBClassifier
+    scale: false
+    params:
+      n_estimators: 300
+      learning_rate: 0.05
+
+# ------------------------------------------------------------------------------
+# tuning (opcional) [models/tune.py]
+# Busca em grade com validação cruzada estratificada só no treino.
+#   cv_folds: número de folds (também usado na CV que o treino reporta)
+#   scoring:  métrica que escolhe os melhores parâmetros (accuracy, f1, roc_auc...)
+# ------------------------------------------------------------------------------
+tuning:
+  cv_folds: 5
+  scoring: accuracy
+
+# ------------------------------------------------------------------------------
+# cpi (opcional)
+# CPI = média dos votos binários dos modelos (fração que vota positivo).
+#   majority: positivo quando CPI >= majority. Com 0.5 e 3 modelos, bastam 2 votos.
+# A unanimidade (CPI = 1) é sempre calculada como critério de alta confiança.
+# ------------------------------------------------------------------------------
+cpi:
+  majority: 0.5

@@ -1,0 +1,37 @@
+# Configuração do EDA para o IBM Telco Customer Churn.
+# Rodar dentro de scripts/:
+#   python eda.py telco.yaml --source ../data --name eda_report
+
+tables:
+  telco:
+    file: WA_Fn-UseC_-Telco-Customer-Churn.csv
+    expected_keys: [customerID]
+    # Força o tipo da coluna em vez da inferência do pandas.
+    # Tipos: float, int, category, str, bool, datetime.
+    # Valores que não convertem viram NaN e aparecem no relatório.
+    column_types:
+      TotalCharges: float      # 11 linhas com " " (tenure 0) seriam lidas como texto
+      SeniorCitizen: category  # flag 0/1, não é medida contínua
+    # Outras chaves opcionais (não usadas aqui):
+    # metric_columns: []
+    # allowed_values: {}
+    # documented_ranges: {}
+    # date_sequences: []
+
+# Tabela única: sem joins, mas estas chaves são obrigatórias.
+base_table: telco
+relationships: []
+
+target:
+  table: telco
+  column: Churn
+  positive_values: ["Yes"]
+  negative_values: ["No"]
+
+outlier:
+  method: iqr          # iqr | zscore
+  iqr_multiplier: 1.5
+  zscore_threshold: 3
+
+leakage_zscore_threshold: 3
+correlation_threshold: 0.7
